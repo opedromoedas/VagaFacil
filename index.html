@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VagaFácil</title>
+<link data-own rel="preconnect" href="https://fonts.googleapis.com">
+<link data-own href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style data-own>
+/* VOICE: guia de condomínio, frases curtas, voz ativa — claro, direto, com energia de marca.
+   IDEA: balcão de consulta da portaria — o morador pergunta, a maquete responde.
+   PICTURE: consulta grande no topo; maquete 3D do estacionamento sobre tela escura (paleta "filme" do DS).
+   COLOUR/TYPE: DS novo — roxo #BF00FF (ação), azul #00A3FF, rosa #FF00FF (realce), preto #121212, cinza #F8F8F8; Plus Jakarta Sans + Barlow Condensed na marca.
+   LAYOUT: barra petróleo com a marca, menu 3D em coverflow, painel ativo; empilha abaixo de 600px. */
+:root{color-scheme:light;--verde:#BF00FF;--verde-t:#9C00D6;--pet:#121212;--azul:#00A3FF;--rosa:#FF00FF;--rosa-s:#E556CF;--grad:linear-gradient(110deg,#BF00FF,#00A3FF);--grad2:linear-gradient(110deg,#00A3FF,#FF00FF);--papel:#F8F8F8;--br:#fff;--t2:rgba(18,18,18,.66);--linha:rgba(18,18,18,.12);--cinza:#ececec;--cesc:#7a7a80;--vs:rgba(191,0,255,.08);--ps:rgba(18,18,18,.05);--oe2:rgba(255,255,255,.74);--oe3:rgba(255,255,255,.6);--filme:#0f0a16;--disp:"Plus Jakarta Sans",Arial,sans-serif;--corpo:"Plus Jakarta Sans",Arial,sans-serif;--marca:"Barlow Condensed","Arial Narrow",sans-serif;--raio:14px;--rmd:10px;--sh:0 8px 22px rgba(191,0,255,.14);--sa:0 12px 32px rgba(18,18,18,.22)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--papel);color:var(--pet);font:16px/1.55 var(--corpo);-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(24px,4vw)}
+/* barra */
+.bar{background:var(--pet);color:#fff;border-bottom:3px solid transparent;border-image:var(--grad) 1}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap;padding-block:8px}
+.mk{display:flex;align-items:center;gap:12px}
+.mk svg{width:40px;height:40px;flex:none}
+.mk b{font:700 26px/1 var(--marca);letter-spacing:.01em;text-transform:uppercase}
+.mk b i{font-style:normal;font-weight:600;text-transform:none;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:brightness(1.35)}
+.mk small{display:block;font:400 12.5px var(--corpo);color:var(--oe2);margin-top:-2px}
+.sync{display:inline-flex;align-items:center;gap:8px;font:500 13px var(--corpo);color:var(--oe2);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--cesc)}.dot.ok{background:var(--azul);box-shadow:0 0 8px var(--azul)}.dot.loc{background:#f5c04a}
+/* abertura */
+.hero{padding:36px 0 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.eb{font:600 12px var(--disp);letter-spacing:.2em;text-transform:uppercase;color:var(--verde-t)}
+h1{font:800 clamp(32px,4.4vw,52px)/1.06 var(--disp);letter-spacing:-.02em;margin:8px 0 10px;text-wrap:balance}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--t2);margin:0;max-width:56ch}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:10px}
+.kpi{background:var(--br);border:1px solid var(--linha);border-radius:var(--rmd);padding:12px 14px}
+.kpi small{display:block;font:600 10.5px var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--cesc)}
+.kpi strong{display:block;font:700 24px/1.2 var(--disp);font-variant-numeric:tabular-nums}
+.kpi.m{background:var(--grad);border:0;color:#fff;box-shadow:var(--sh)}.kpi.m small,.kpi.m strong{color:#fff}
+/* menu 3D */
+.menu{position:relative;height:196px;perspective:1100px;margin:24px 0 0;user-select:none}
+.c3{position:absolute;left:50%;top:10px;width:230px;height:158px;margin-left:-115px;border:0;border-top:4px solid var(--verde);border-radius:var(--raio);background:var(--br);color:var(--pet);font:inherit;text-align:left;padding:18px 20px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 0 var(--linha),var(--sh);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s,background .4s,color .4s,box-shadow .4s;transform-style:preserve-3d}
+.c3 .n{font:600 12px var(--disp);letter-spacing:.18em;color:var(--cesc)}
+.c3 .t{font:700 20px/1.15 var(--disp)}
+.c3 .s{font-size:13.5px;color:var(--t2)}
+.c3.on{background:var(--grad);border-top-color:var(--rosa);color:#fff;box-shadow:0 18px 40px rgba(191,0,255,.3)}
+.c3.on .t{color:#fff}.c3.on .n{color:var(--oe3)}.c3.on .s{color:var(--oe2)}
+.trilho{display:flex;justify-content:center;align-items:center;gap:10px;margin:6px 0 28px}
+.trilho i{display:block;width:28px;height:4px;border-radius:2px;background:var(--cinza);transition:background .3s}
+.trilho i.on{background:var(--grad)}
+:where(button,input,select,textarea,.c3):focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+/* base */
+.panel{display:none;animation:in .4s ease both;padding-bottom:36px}.panel.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--br);border:1px solid var(--linha);border-radius:var(--raio);padding:20px;box-shadow:0 2px 10px rgba(18,18,18,.04)}
+.g2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--disp);letter-spacing:-.01em;margin:6px 0 6px}
+h3{font:600 18px/1.2 var(--disp);margin:0 0 6px}
+.hint{color:var(--t2);font-size:14.5px;margin:0 0 16px}
+.rot{display:block;font:600 11.5px var(--disp);letter-spacing:.18em;text-transform:uppercase;color:var(--cesc);margin:0 0 6px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 14px;border-radius:var(--rmd);border:1.5px solid var(--linha);background:var(--br);color:var(--pet);font:16px var(--corpo)}
+input:focus,select:focus,textarea:focus{border-color:var(--verde)}
+textarea{min-height:110px;resize:vertical;font-size:14.5px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.f{margin-bottom:12px}
+.btn{min-height:44px;padding:9px 18px;border-radius:10px;border:1.5px solid var(--verde);background:var(--br);color:var(--verde-t);font:700 14px var(--disp);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--sh);background:var(--pet);border-color:var(--pet);color:#fff}
+.btn:active{background:var(--br);color:var(--verde-t);border-color:var(--verde)}
+.btn.pri{background:var(--verde);border-color:var(--verde);color:#fff}.btn.pri:hover{background:var(--pet);border-color:var(--pet)}
+.btn.sm{min-height:36px;padding:5px 14px;font-size:13px}
+.btn[disabled]{background:#f6d8f1;border-color:#f6d8f1;color:#fff;opacity:1;cursor:default;transform:none;box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:34px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--linha);background:var(--br);color:var(--pet);font:600 12.5px var(--disp);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--verde);border-color:var(--verde);color:#fff}
+.sw{width:10px;height:10px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.selo{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font:600 11px var(--disp);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.selo.v{background:var(--azul);color:#fff}.selo.p{background:var(--pet);color:#fff}.selo.a{background:#ffe3fb;color:#a3009f}.selo.c{background:var(--cinza);color:var(--pet)}
+.tag{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;margin-bottom:14px;cursor:pointer}
+.check input{width:20px;height:20px;min-height:0;accent-color:var(--verde)}
+/* tabela */
+.tbw{overflow:auto;max-height:520px;border-radius:var(--raio);border:1px solid var(--linha)}
+.tb{width:100%;border-collapse:collapse;background:var(--br);font-size:14.5px}
+.tb th{position:sticky;top:0;background:var(--pet);border-bottom:2px solid var(--verde);color:#fff;font:600 11.5px var(--disp);letter-spacing:.14em;text-transform:uppercase;text-align:left;padding:10px 14px;white-space:nowrap}
+.tb td{padding:11px 14px;border-top:1px solid var(--linha);vertical-align:top}
+.tb .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vg{font:700 17px var(--disp);font-variant-numeric:tabular-nums}
+.who b{font-family:var(--disp);font-weight:600}.who span{display:block;font-size:13px;color:var(--t2)}
+.empty{padding:28px 12px;text-align:center;color:var(--t2);font-size:14.5px}
+.tool{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:12px}
+.tool input{max-width:260px}
+/* consulta */
+.ask{display:grid;grid-template-columns:minmax(0,160px) minmax(0,160px) auto;gap:10px;align-items:end}
+.or{font-size:13.5px;color:var(--t2);margin:14px 0 8px}
+.res{display:grid;gap:14px;margin-top:4px}
+.rc{background:radial-gradient(500px 220px at 100% 0,rgba(191,0,255,.35),transparent 70%),radial-gradient(400px 200px at 0 100%,rgba(0,163,255,.25),transparent 70%),var(--pet);color:#fff;border-radius:20px;padding:24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start;box-shadow:var(--sa);animation:in .4s ease both}
+.rc .big{font:800 64px/1 var(--disp);background:var(--grad2);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.rc .big small{display:block;font:600 11.5px var(--disp);letter-spacing:.18em;color:var(--oe3);margin-bottom:6px}
+.rc h3{color:#fff;font-size:20px;font-weight:700}
+.rc p{color:var(--oe2);margin:0 0 12px;font-size:15px}
+.pt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--rmd);background:rgba(255,255,255,.07);margin-bottom:8px}
+.pt .av{width:40px;height:40px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font:700 15px var(--disp);flex:none}
+.pt b{font:600 16px var(--disp)}.pt span{display:block;font-size:13.5px;color:var(--oe2)}
+.rc .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}.rc .btn:hover{background:#fff;color:var(--pet);border-color:#fff}
+.ph{background:var(--br);border:1.5px dashed rgba(191,0,255,.35);border-radius:20px;padding:28px;color:var(--t2);display:flex;gap:18px;align-items:center}
+.ph svg{width:56px;height:56px;flex:none}
+/* mapa */
+.stage{position:relative;height:clamp(380px,62vh,640px);perspective:1800px;overflow:hidden;border-radius:20px;background:radial-gradient(900px 420px at 30% 30%,rgba(191,0,255,.16),transparent 70%),radial-gradient(700px 380px at 80% 70%,rgba(0,163,255,.12),transparent 70%),var(--filme);cursor:grab;touch-action:none}
+.stage.drag{cursor:grabbing}
+.plane{position:absolute;left:50%;top:50%;width:1500px;height:620px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1);background:#1d1726;border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 60px 90px rgba(0,0,0,.6);background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:30px 30px}
+.stage.drag .plane{transition:none}
+.lane{position:absolute;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 18px,transparent 18px 34px)}
+.lane.v{width:2px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.28) 0 18px,transparent 18px 34px)}
+.sp{position:absolute;display:flex;align-items:center;justify-content:center;font:700 8.5px var(--disp);color:rgba(0,0,0,.7);border:1px solid rgba(0,0,0,.45);border-radius:2px;cursor:pointer;transition:opacity .3s,transform .3s,box-shadow .3s,filter .3s;transform-style:preserve-3d;filter:saturate(.55) brightness(.8)}
+.sp.occ,.sp.sh,.sp.pend{filter:none}
+.sp:hover{transform:translateZ(6px);box-shadow:0 0 0 2px #fff;z-index:2}
+.sp.occ::after,.sp.pend::after,.sp.sh::after,.sp.sh::before{content:"";position:absolute;top:20%;bottom:20%;border-radius:3px;transform:translateZ(5px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.sp.occ::after{left:22%;right:22%;background:linear-gradient(#4a4a55,var(--pet))}
+.sp.sh{box-shadow:0 0 0 2px var(--azul)}
+.sp.sh::before{left:8%;right:54%;background:linear-gradient(#7fd2ff,var(--azul))}
+.sp.sh::after{left:54%;right:8%;background:linear-gradient(#e08bff,var(--verde))}
+.sp.pend{outline:2px dashed var(--rosa);outline-offset:-1px}
+.sp.pend::after{left:8%;right:54%;background:linear-gradient(#ff9cff,var(--rosa))}
+.sp.dim{opacity:.1}
+.sp.hit{box-shadow:0 0 0 2px #fff,0 0 18px #fff;transform:translateZ(10px);z-index:3}
+.sp.sel{box-shadow:0 0 0 3px var(--verde),0 0 26px var(--verde);transform:translateZ(14px);z-index:4}
+.bk{position:absolute;transform-style:preserve-3d}
+.bx,.rf{position:absolute;transform-style:preserve-3d}.rf{inset:0}
+.wl{position:absolute;overflow:hidden;border:1px solid rgba(0,0,0,.16);--w:#eeece7;background-color:var(--w);transition:opacity .3s}
+.wl.fr,.wl.bkf{left:0;width:100%;background-image:repeating-linear-gradient(0deg,var(--w) 0 5px,transparent 5px 12px),repeating-linear-gradient(90deg,var(--w) 0 5px,#56606d 5px 10px,var(--w) 10px 15px)}
+.wl.rt,.wl.lt{top:0;height:100%;background-image:repeating-linear-gradient(90deg,var(--w) 0 5px,transparent 5px 12px),repeating-linear-gradient(0deg,var(--w) 0 5px,#56606d 5px 10px,var(--w) 10px 15px)}
+.wl.fr{bottom:0;transform-origin:bottom;transform:rotateX(-90deg)}.wl.bkf{top:0;transform-origin:top;transform:rotateX(90deg)}
+.wl.rt{right:0;transform-origin:right;transform:rotateY(90deg)}.wl.lt{left:0;transform-origin:left;transform:rotateY(-90deg)}
+.wl i{position:absolute}.fr i{left:0;right:0;bottom:0;height:10px}.bkf i{left:0;right:0;top:0;height:10px}.rt i{top:0;bottom:0;right:0;width:10px}.lt i{top:0;bottom:0;left:0;width:10px}
+.rs{position:absolute;left:0;top:0;width:100%;height:100%;background-size:100% 100%;transition:opacity .3s}
+.rs.f{transform-origin:bottom}.rs.b{transform-origin:top}.rs.r{transform-origin:right}.rs.l{transform-origin:left}
+.shd{position:absolute;background:rgba(0,0,0,.38);box-shadow:0 0 18px 10px rgba(0,0,0,.38);transform:translate(16px,14px);border-radius:8px}
+.sg{position:absolute;width:112px;height:34px;transform-origin:bottom center;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#121212;font:700 19px/1 var(--marca);letter-spacing:.04em;box-shadow:0 0 0 2px rgba(0,0,0,.25);transition:opacity .3s}
+.sg small{font:600 10px var(--corpo);opacity:.8;letter-spacing:0;margin-top:2px}
+.tr{position:absolute;width:30px;height:40px;transform-style:preserve-3d}
+.tr i{position:absolute;inset:0;transform-origin:bottom center;background:radial-gradient(circle at 50% 36%,#6cbf55 0 30%,#3f8f3d 44%,transparent 46%),linear-gradient(90deg,transparent 44%,#6b4a32 44% 56%,transparent 56%) bottom/100% 45% no-repeat}
+.tr i:first-child{transform:rotateX(-90deg)}.tr i:last-child{transform:rotateZ(90deg) rotateX(-90deg)}
+.bk.dim .wl,.bk.dim .rs,.bk.dim .sg{opacity:.22}
+.plane.ghost .wl,.plane.ghost .rs{opacity:.22}.plane.ghost .sg{opacity:.7}
+.plane.nob .bk,.plane.nob .tr{display:none}
+.ov{position:absolute;z-index:5}
+.help{left:14px;top:14px;max-width:calc(100% - 90px);padding:8px 14px;border-radius:999px;background:rgba(18,18,18,.72);color:var(--oe2);font-size:12.5px;backdrop-filter:blur(8px);transition:opacity .5s;pointer-events:none}
+.help.off{opacity:0}.help .mo{display:none}
+.ctl{right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.mb{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(18,18,18,.74);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);font:800 13px var(--disp);transition:background .2s}
+.mb:hover{background:var(--verde);border-color:var(--verde)}
+.mb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.compass{left:14px;bottom:14px;width:48px;height:48px;border-radius:50%;background:rgba(18,18,18,.74);border:1px solid rgba(255,255,255,.16);padding:4px;pointer-events:none}
+.compass svg{width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.stage.drag .compass svg{transition:none}
+.pop{left:50%;bottom:14px;transform:translateX(-50%);width:min(460px,calc(100% - 140px));background:#fff;color:var(--pet);border-radius:16px;padding:16px 18px 12px;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:hidden;animation:pop .3s cubic-bezier(.2,.8,.2,1) both}
+.pop::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--grad)}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(14px)}to{opacity:1;transform:translateX(-50%)}}
+.pop .x{position:absolute;right:6px;top:8px;width:40px;height:40px;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:var(--t2);border-radius:10px}
+.pop .x:hover{background:var(--ps)}
+.ph1{display:flex;gap:14px;align-items:center;margin-bottom:8px;padding-right:36px}
+.pn{font:800 42px/1 var(--disp);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.ph1 small{display:block;color:var(--t2);font-size:13px;margin-top:5px}
+.pp{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
+.pp .av{width:40px;height:40px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font:700 14px var(--disp);flex:none}
+.pp b{font:700 16px var(--disp);display:block}.pp span{font-size:13.5px;color:var(--t2)}
+.pe{margin:8px 0 4px;color:var(--t2);font-size:14px}
+.views{display:flex;gap:8px;flex-wrap:wrap}
+.bnav{display:none}
+.mctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}
+.sl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2)}
+.sl input{width:110px;min-height:auto;padding:0;border:0;accent-color:var(--verde)}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px;color:var(--t2)}
+.leg span{display:inline-flex;align-items:center;gap:8px}
+.lk{width:22px;height:14px;border-radius:3px;display:inline-block}
+.detail{display:flex;flex-wrap:wrap;gap:18px;align-items:center;min-height:72px}
+.detail .big{font:800 40px/1 var(--disp);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.tip{position:fixed;z-index:50;pointer-events:none;padding:8px 12px;border-radius:var(--rmd);background:var(--pet);border-left:3px solid var(--verde);color:#fff;font-size:13px;opacity:0;transition:opacity .15s;max-width:260px;box-shadow:var(--sa)}
+.tip.on{opacity:1}.tip span{color:var(--oe2)}
+/* modal/toast */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(18,18,18,.55);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}.modal .card{max-width:440px;width:100%;box-shadow:var(--sa)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:70;padding:12px 20px;border-radius:999px;background:var(--grad);color:#fff;font-size:14px;opacity:0;transition:.3s;pointer-events:none;max-width:92vw;box-shadow:var(--sa)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+footer{border-top:1px solid var(--linha);color:var(--t2);font-size:12.5px;padding:20px 0 32px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+@media(max-width:900px){.g2,.hero{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){
+ body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#121212;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:2px solid transparent;border-image:var(--grad) 1}
+ .bnav button{flex:1;min-height:56px;border:0;background:none;color:var(--oe3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11.5px var(--disp);border-radius:12px;cursor:pointer}
+ .bnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .bnav button.on{color:#fff;background:var(--grad)}
+ .trilho{display:none}.menu{margin-bottom:8px}
+ .hero{padding-top:24px}.lead{font-size:16px}
+ .stage{height:min(74vh,600px);margin:0 calc(-1 * max(24px,4vw));border-radius:0}
+ #fTipo,#fBl,#fD{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * max(24px,4vw));padding-inline:max(24px,4vw)}
+ .chip{flex:none}
+ #qMap{max-width:none!important}
+ .help .dk{display:none}.help .mo{display:inline}
+ .pop{left:8px;right:8px;width:auto;bottom:8px;transform:none;animation-name:popm}
+ @keyframes popm{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+ .ctl{right:8px;top:8px}.mb{width:42px;height:42px}
+ .views{display:none}
+ .toast{bottom:90px}
+}
+@media(max-width:600px){.menu{height:170px}.c3{width:170px;height:134px;margin-left:-85px;padding:14px}.c3 .t{font-size:17px}.row,.row3,.ask{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rc{grid-template-columns:minmax(0,1fr);padding:20px}.rc .big{font-size:48px}.tool input{max-width:none}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-top:1px solid var(--linha)}.stack td{border:0;padding:3px 14px;text-align:left!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script data-own type="application/json" id="state">{"v":2,"ocup":{},"comp":[]}</script>
+<div class="bar"><div class="wrap">
+  <div class="mk">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BF00FF"/><stop offset="1" stop-color="#00A3FF"/></linearGradient></defs><circle cx="32" cy="32" r="31" fill="url(#lg)"/><path d="M12 30a20 20 0 0 1 40 0" fill="none" stroke="#121212" stroke-width="4"/><rect x="7" y="27" width="9" height="15" rx="4" fill="#121212"/><rect x="48" y="27" width="9" height="15" rx="4" fill="#121212"/><circle cx="32" cy="36" r="17" fill="#6b4a32"/><ellipse cx="32" cy="41" rx="12" ry="10" fill="#d8b48c"/><rect x="18" y="29" width="12" height="7" rx="3" fill="#121215"/><rect x="34" y="29" width="12" height="7" rx="3" fill="#121215"/><rect x="29" y="31" width="6" height="2" fill="#121215"/><path d="M27 46q5 3 10 0" fill="none" stroke="#6b4a32" stroke-width="2" stroke-linecap="round"/><path d="M38 46l9 4" stroke="#121212" stroke-width="2.5" stroke-linecap="round"/><rect x="45" y="47" width="7" height="7" rx="2" fill="#121212"/><path d="M48 45q2-4 0-7M51 45q2-4 0-7" fill="none" stroke="#fff" stroke-width="1.3" opacity=".7" stroke-linecap="round"/></svg>
+    <div><b>Vaga<i>Fácil</i></b><small>por <span style="font:700 13px var(--marca);letter-spacing:.08em;color:#fff">NONSENSE CREATIONS</span></small></div>
+  </div>
+  <span class="sync"><span class="dot" id="syncDot"></span><span id="syncTxt">Conectando…</span></span>
+</div></div>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <span class="eb">Guia de vagas compartilhadas</span>
+      <h1>Com quem você <em>divide a sua vaga</em></h1>
+      <p class="lead">Informe bloco e apartamento e veja sua vaga, o vizinho que divide com você e onde ela fica no estacionamento.</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><small>Cadastradas</small><strong id="kOc">0</strong></div>
+      <div class="kpi m"><small>Compartilhadas</small><strong id="kSh">0</strong></div>
+      <div class="kpi"><small>Duplas completas</small><strong id="kOk">0</strong></div>
+      <div class="kpi"><small>Sem parceiro</small><strong id="kPd">0</strong></div>
+    </div>
+  </section>
+
+  <nav class="menu" id="menu" aria-label="Menu principal"></nav>
+  <div class="trilho"><button class="btn sm" id="prev" aria-label="Anterior">‹</button><span id="dots" style="display:flex;gap:6px"></span><button class="btn sm" id="next" aria-label="Próximo">›</button></div>
+
+  <!-- CONSULTAR -->
+  <section class="panel" id="p-consultar">
+    <div class="g2">
+      <div class="card">
+        <span class="eb">Consulta</span>
+        <h2>Encontre sua dupla</h2>
+        <p class="hint">Sem cadastro e sem senha: é só consultar.</p>
+        <form id="fq" class="ask" autocomplete="off">
+          <div><label class="rot" for="qB">Bloco</label><select id="qB"></select></div>
+          <div><label class="rot" for="qA">Apartamento</label><input id="qA" maxlength="8" placeholder="Ex.: 104" inputmode="numeric"></div>
+          <button class="btn pri" type="submit">Consultar</button>
+        </form>
+        <p class="or">Ou procure direto pelo número da vaga</p>
+        <form id="fv" class="ask" style="grid-template-columns:minmax(0,1fr) auto" autocomplete="off">
+          <input id="qV" type="number" min="1" max="400" placeholder="Vaga de 1 a 400" aria-label="Número da vaga">
+          <button class="btn" type="submit">Ver vaga</button>
+        </form>
+      </div>
+      <div class="res" id="res"></div>
+    </div>
+  </section>
+
+  <!-- MAPA -->
+  <section class="panel" id="p-mapa">
+    <div class="mctl">
+      <div class="chips" id="fTipo"></div>
+      <input id="qMap" placeholder="Vaga nº ou apto" aria-label="Buscar no mapa" style="max-width:200px">
+    </div>
+    <div class="chips" id="fBl" style="margin-bottom:12px"></div>
+    <div class="stage" id="stage">
+      <div class="plane" id="plane"></div>
+      <div class="ov help" id="help"><span class="dk">Arraste para girar · roda do mouse para zoom · botão direito ou Shift para mover</span><span class="mo">Um dedo gira · pinça dá zoom · dois dedos movem</span></div>
+      <div class="ov ctl">
+        <button class="mb" id="zIn" aria-label="Aproximar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="mb" id="zOut" aria-label="Afastar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button class="mb" id="rotL" aria-label="Girar 45° à esquerda"><svg viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M5 10a8 8 0 1 1 2 6"/></svg></button>
+        <button class="mb" id="rotR" aria-label="Girar 45° à direita"><svg viewBox="0 0 24 24"><path d="M20 4v6h-6"/><path d="M19 10a8 8 0 1 0-2 6"/></svg></button>
+        <button class="mb" id="v2d" aria-label="Alternar planta 2D e vista 3D">2D</button>
+        <button class="mb" id="bld" aria-label="Prédios sólidos, transparentes ou ocultos"><svg viewBox="0 0 24 24"><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-4h6v4M9 10h1M14 10h1M9 13.5h1M14 13.5h1"/></svg></button>
+        <button class="mb" id="home" aria-label="Voltar à vista inicial"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg></button>
+      </div>
+      <div class="ov compass" aria-hidden="true"><svg viewBox="0 0 40 40" id="cmp"><path d="M20 5l6 15h-12z" fill="#FF00FF"/><path d="M20 35l6-15h-12z" fill="rgba(255,255,255,.45)"/><text x="20" y="14.5" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">N</text></svg></div>
+      <div class="ov pop" id="pop" hidden></div>
+    </div>
+    <div class="mctl">
+      <div class="leg">
+        <span><i class="lk" style="background:#8c94a0"></i>Livre</span>
+        <span><i class="lk" style="background:var(--pet)"></i>Individual</span>
+        <span><i class="lk" style="background:linear-gradient(90deg,var(--azul) 50%,var(--verde) 50%)"></i>Compartilhada</span>
+        <span><i class="lk" style="background:var(--rosa)"></i>Aguardando parceiro</span>
+      </div>
+      <div class="views"><button class="btn sm" data-view="3d">3D</button><button class="btn sm" data-view="iso">Isométrica</button><button class="btn sm" data-view="top">Planta</button></div>
+    </div>
+  </section>
+
+  <!-- DUPLAS -->
+  <section class="panel" id="p-duplas">
+    <div class="tool">
+      <div><span class="eb">Panorama</span><h2 style="margin-bottom:0">Vagas compartilhadas</h2></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="qD" placeholder="Buscar apto, nome ou vaga" aria-label="Buscar duplas">
+        <button class="btn sm" id="copy">Copiar lista</button><button class="btn sm" id="csv" hidden>Baixar CSV</button>
+      </div>
+    </div>
+    <div class="chips" id="fD" style="margin-bottom:12px"></div>
+    <div class="tbw"><table class="tb stack"><thead><tr><th class="num">Vaga</th><th>Perto de</th><th>Apartamento 1</th><th>Apartamento 2</th><th>Situação</th></tr></thead><tbody id="tD"></tbody></table><div class="empty" id="eD"></div></div>
+  </section>
+
+  <!-- CADASTRO -->
+  <section class="panel" id="p-cadastro">
+    <div class="g2">
+      <div>
+        <form class="card" id="fc" autocomplete="off">
+          <span class="eb">Administração</span>
+          <h2>Cadastrar ocupante</h2>
+          <p class="hint">Use depois do sorteio oficial. Para dividir uma vaga, cadastre os dois apartamentos no mesmo número.</p>
+          <div class="row3">
+            <div><label class="rot" for="cV">Vaga</label><input id="cV" type="number" min="1" max="400" required></div>
+            <div><label class="rot" for="cB">Bloco</label><select id="cB" required></select></div>
+            <div><label class="rot" for="cA">Apto</label><input id="cA" maxlength="8" required></div>
+          </div>
+          <div class="row">
+            <div><label class="rot" for="cN">Responsável</label><input id="cN" maxlength="80" required></div>
+            <div><label class="rot" for="cT">Contato (opcional)</label><input id="cT" maxlength="40"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="cC">Esta vaga é compartilhada (2 apartamentos)</label>
+          <button class="btn pri" type="submit" style="width:100%">Salvar</button>
+        </form>
+        <div class="card" style="margin-top:16px">
+          <h3>Importar vários de uma vez</h3>
+          <p class="hint">Cole uma linha por apartamento, no formato <b>vaga; bloco; apto; nome; contato</b>. Funciona com colunas copiadas de uma planilha.</p>
+          <textarea id="bulk" placeholder="145; 5; 302; Ana Ribeiro; 11 99999-0000&#10;145; 5; 401; Carlos Mendes"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="imp">Importar</button><button class="btn sm" id="ex" type="button">Carregar exemplo</button><button class="btn sm" id="clr" type="button">Apagar tudo</button><button class="btn sm" id="expCsv" type="button">Baixar dados.csv</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tool"><h3 style="margin:0">Ocupantes cadastrados</h3><input id="qC" placeholder="Buscar" aria-label="Buscar ocupantes"></div>
+        <div class="tbw"><table class="tb stack"><thead><tr><th class="num">Vaga</th><th>Bloco / Apto</th><th>Responsável</th><th>Tipo</th><th></th></tr></thead><tbody id="tC"></tbody></table><div class="empty" id="eC"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer><span>VagaFácil · uma criação <b style="color:var(--verde-t)">NoSenSe Creations</b></span><span>Guia consultivo — o sorteio oficial é feito pelo condomínio.</span></footer>
+</div>
+
+<nav class="bnav" id="bnav" aria-label="Navegação">
+  <button data-i="0"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>Consultar</span></button>
+  <button data-i="1"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg><span>Mapa 3D</span></button>
+  <button data-i="2"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c0-3 2-5 5-5s5 2 5 5M11 19c0-3 2-5 5-5s5 2 5 5"/></svg><span>Duplas</span></button>
+  <button data-i="3"><svg viewBox="0 0 24 24"><path d="M9 4h6l1 2h3v14H5V6h3z"/><path d="M9 12h6M9 16h4"/></svg><span>Cadastro</span></button>
+</nav>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card"><h3 id="mT"></h3><p class="hint" id="mB"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sm" id="mNo">Cancelar</button><button class="btn sm pri" id="mOk">Confirmar</button></div></div></div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script data-own>
+{
+const PRISTINE=(()=>{const c=document.documentElement.cloneNode(true);c.removeAttribute('data-theme');c.querySelectorAll('script:not([data-own]),style:not([data-own]),link:not([data-own])').forEach(e=>e.remove());return c})();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=(a,b,st=1)=>{const r=[];for(let i=a;i<=b;i+=st)r.push(i);return r};
+const MAXC=2;
+
+// ---------- blocos (cores da planta) ----------
+const BL=[{id:1,c:'#B7D99A',x:5,y:35,w:104,h:172,H:70},{id:2,c:'#9DBBE6',x:165,y:117,w:232,h:96,H:62},{id:3,c:'#EBAFB3',x:458,y:117,w:295,h:96,H:78},{id:4,c:'#F7B987',x:776,y:117,w:290,h:93,H:66},{id:5,c:'#C2B276',x:1110,y:117,w:273,h:87,H:74},{id:6,c:'#2EE6C0',x:333,y:279,w:170,h:121,H:70},{id:7,c:'#92EE62',x:543,y:279,w:251,h:119,H:62},{id:8,c:'#FF6F9E',x:836,y:279,w:268,h:119,H:76}];
+const COL=Object.fromEntries(BL.map(b=>[b.id,b.c]));
+
+// ---------- geometria das 400 vagas ----------
+const S=[];
+const run=(nums,x0,x1,y,h)=>{const w=(x1-x0)/nums.length;nums.forEach((n,i)=>S.push({n,x:x0+i*w,y,w,h}))};
+const col=(nums,x,y0,w,h)=>nums.forEach((n,i)=>S.push({n,x,y:y0+i*h,w,h}));
+run([40,41],125,193,10,18);run(R(42,60),193,628,10,18);run(R(1,39),648,1473,10,18);
+run([81,83],712,752,80,18);run(R(61,80).concat([82]),305,752,99,18);
+run(R(85,111,2),777,1068,80,18);run(R(84,110,2),777,1068,99,18);run([112,113],1068,1108,80,37);
+run(R(115,139,2),1110,1385,80,18);run(R(114,138,2),1110,1385,99,18);col(R(140,166),1452,63,22,18);
+run(R(168,188,2),1110,1340,208,18);run(R(167,187,2),1110,1340,227,18);col(R(189,193),1342,206,40,19);
+col(R(285,289),1342,331,40,18.6);run(R(194,204),1110,1340,387,18);run(R(205,212),333,500,405,18);
+run(R(214,236,2),543,795,405,18);run(R(213,235,2),543,795,424,18);run(R(238,262,2),838,1110,405,18);run(R(237,261,2),838,1110,424,18);
+run(R(264,284,2),1110,1340,405,18);run(R(263,283,2),1110,1340,424,18);S.push({n:290,x:1342,y:424,w:40,h:18});
+run([291,292],275,330,566,37);run(R(293,327,2),330,686,566,18);run(R(294,328,2),330,686,585,18);run(R(329,399,2),686,1473,566,18);run(R(330,400,2),686,1473,585,18);
+const COTA={1:[[40,56],[61],[80],[82,83],[84,111],[114,117]],2:[[62,79],[81],[213,246]],3:[[1,18],[167,188],[194,204],[264],[266]],4:[[19,35],[118,139],[268],[270],[272],[274],[276],[278],[280],[282]],5:[[36,39],[140,152],[247,262],[283,284],[359,370]],6:[[57,60],[205,212],[263],[265],[267],[291,328]],7:[[189,193],[269],[271],[273],[275],[277],[279],[281],[285,289],[329,358]],8:[[112,113],[153,166],[290],[371,400]]};
+const OF={};for(const b in COTA)for(const [a,z] of COTA[b])for(let n=a;n<=(z??a);n++)OF[n]=+b;
+const SP={};S.forEach(s=>{s.b=OF[s.n];SP[s.n]=s});
+const near=n=>{const s=SP[n],cx=s.x+s.w/2,cy=s.y+s.h/2;let best=null,d=1e9;BL.forEach(b=>{const dx=Math.max(b.x-cx,0,cx-b.x-b.w),dy=Math.max(b.y-cy,0,cy-b.y-b.h),dd=dx*dx+dy*dy;if(dd<d){d=dd;best=b.id}});return best};
+
+// ---------- estado ----------
+let st;try{st=JSON.parse($('state').textContent)}catch{st={v:2,ocup:{},comp:[]}}
+st.ocup=st.ocup||{};st.comp=st.comp||[];
+let art=null,canWrite=true,dl=null,gitDirty=false;const GIT=!(window.claude&&window.claude.use);const LS='vagafacil-v1';
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)};
+const setSync=()=>{if(GIT){$('syncDot').className='dot '+(gitDirty?'loc':'ok');$('syncTxt').textContent=gitDirty?'Alterações só neste navegador':'Dados oficiais do condomínio';return}$('syncDot').className='dot '+(art&&canWrite?'ok':'loc');$('syncTxt').textContent=art?(canWrite?'Atualizado para todos':'Modo consulta'):'Modo local (este navegador)';document.body.classList.toggle('ro',!!art&&!canWrite)};
+const buildDoc=()=>{const c=PRISTINE.cloneNode(true);c.querySelector('#state').textContent=JSON.stringify(st).replace(/</g,'\\u003c');return '<!DOCTYPE html>\n'+c.outerHTML};
+let pubT;
+function save(msg){try{localStorage.setItem(LS,JSON.stringify(GIT?{...st,dirty:true}:st))}catch{}if(GIT){gitDirty=true;setSync()}renderAll();
+  if(art&&canWrite){clearTimeout(pubT);pubT=setTimeout(async()=>{try{await art.publish(buildDoc());toast(msg||'Salvo')}catch(e){const c=String(e&&(e.code||e.message)||'');if(/not_writer|not_granted/.test(c)){canWrite=false;setSync();toast('Você está no modo consulta — só o síndico edita.')}else if(/conflict/.test(c))toast('Outra pessoa salvou ao mesmo tempo. Confira e repita.');else toast('Não foi possível salvar agora.')}},300)}
+  else if(msg)toast(msg+(GIT?' — baixe o dados.csv para publicar':' (neste navegador)'))}
+
+const occ=n=>st.ocup[n]||[];
+const isSh=n=>st.comp.includes(n)||occ(n).length>1;
+const kind=n=>{const k=occ(n).length;if(!k)return isSh(n)?'pend':'livre';if(isSh(n))return k>=MAXC?'sh':'pend';return 'occ'};
+const KN={livre:['Livre','c'],occ:['Individual','p'],sh:['Compartilhada','v'],pend:['Aguardando parceiro','a']};
+const ini=s=>String(s||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const sameA=(a,b)=>String(a).trim().toUpperCase()===String(b).trim().toUpperCase();
+const sel=id=>{$(id).innerHTML='<option value="">Bloco</option>'+BL.map(b=>`<option value="${b.id}">Bloco ${b.id}</option>`).join('')};sel('qB');sel('cB');
+
+// ---------- menu 3D ----------
+const VIEWS=[{id:'consultar',t:'Consultar'},{id:'mapa',t:'Mapa 3D'},{id:'duplas',t:'Duplas'},{id:'cadastro',t:'Cadastro'}];
+let cur=0;
+$('menu').innerHTML=VIEWS.map((v,i)=>`<button class="c3" data-i="${i}"><span class="n">0${i+1}</span><span><span class="t">${v.t}</span><br><span class="s" id="ms-${v.id}"></span></span></button>`).join('');
+$('dots').innerHTML=VIEWS.map(()=>'<i></i>').join('');
+const cards=[...document.querySelectorAll('.c3')],dots=[...$('dots').children];
+function layout(){const m=matchMedia('(max-width:600px)').matches,dx=m?118:205;cards.forEach((c,i)=>{const d=i-cur,a=Math.abs(d);c.style.transform=`translateX(${d*dx}px) translateZ(${-a*150}px) rotateY(${-d*38}deg)`;c.style.opacity=a>1?.4:a?.8:1;c.style.zIndex=10-a;c.classList.toggle('on',!d);c.setAttribute('aria-current',d?'false':'page')});dots.forEach((d,i)=>d.classList.toggle('on',i===cur));document.querySelectorAll('#bnav button').forEach((b,i)=>b.classList.toggle('on',i===cur))}
+function go(i,push=true){cur=(i+VIEWS.length)%VIEWS.length;layout();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+VIEWS[cur].id));if(push)history.replaceState(null,'','#'+VIEWS[cur].id);if(VIEWS[cur].id==='mapa')fit()}
+cards.forEach(c=>{c.onclick=()=>go(+c.dataset.i);c.onpointermove=e=>{if(!c.classList.contains('on'))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg) translateZ(20px)`};c.onpointerleave=layout});
+document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>{go(+b.dataset.i);scrollTo({top:document.querySelector('.menu').offsetTop-8,behavior:'smooth'})});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1)});
+addEventListener('hashchange',()=>{const i=VIEWS.findIndex(v=>'#'+v.id===location.hash);if(i>=0&&i!==cur)go(i,false)});
+addEventListener('resize',()=>{layout();fit()});
+
+// ---------- consulta ----------
+function vagaCard(n,me){const o=occ(n),k=kind(n),others=o.filter(p=>!me||!(p.bloco===me.bloco&&sameA(p.apto,me.apto))),nb=near(n);
+  const head=me?(k==='sh'?'Vaga compartilhada':k==='pend'?'Vaga compartilhada, sem parceiro ainda':'Vaga individual'):KN[k][0];
+  const body=k==='livre'?'<p>Nenhum apartamento cadastrado nesta vaga.</p>':(me?(others.length?'<p>Você divide esta vaga com:</p>':k==='pend'?'<p>O segundo apartamento ainda não foi cadastrado. Procure a administração.</p>':'<p>A vaga é só sua.</p>'):'<p>Apartamentos nesta vaga:</p>')+others.map(p=>`<div class="pt"><span class="av">${esc(ini(p.nome))}</span><div><b>Bloco ${p.bloco} · Apto ${esc(p.apto)}</b><span>${esc(p.nome)}${p.tel?' · '+esc(p.tel):''}</span></div></div>`).join('');
+  return `<div class="rc"><div class="big"><small>VAGA</small>${n}</div><div><h3>${head}</h3><p>Perto do Bloco ${nb} · cota do Bloco ${OF[n]}</p>${body}<button class="btn sm" data-see="${n}">Ver no mapa</button></div></div>`}
+const ph=t=>`<div class="ph"><svg viewBox="0 0 56 56"><rect x="6" y="14" width="44" height="30" rx="6" fill="none" stroke="#BF00FF" stroke-width="2.5"/><path d="M16 36V22h7a5 5 0 0 1 0 10h-7" fill="none" stroke="#00A3FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 22h10M34 29h10M34 36h6" stroke="#121212" stroke-width="2.5" stroke-linecap="round"/></svg><div>${t}</div></div>`;
+let lastQ=null;
+function showQuery(){const r=$('res');if(!lastQ){r.innerHTML=ph('<h3 style="margin:0 0 4px">Sua resposta aparece aqui</h3>Vaga, vizinho de dupla com contato e a localização no mapa.');return}
+  if(lastQ.v){r.innerHTML=vagaCard(lastQ.v);return}
+  const me={bloco:lastQ.b,apto:lastQ.a},vs=Object.keys(st.ocup).map(Number).filter(n=>occ(n).some(p=>p.bloco===me.bloco&&sameA(p.apto,me.apto))).sort((a,b)=>a-b);
+  r.innerHTML=vs.length?vs.map(n=>vagaCard(n,me)).join(''):ph(`<h3 style="margin:0 0 4px">Bloco ${me.bloco} · Apto ${esc(me.apto)} ainda não aparece no guia</h3>Confira o número ou procure a administração do condomínio.`)}
+$('fq').onsubmit=e=>{e.preventDefault();const b=+$('qB').value,a=$('qA').value.trim();if(!b||!a)return toast('Escolha o bloco e digite o apartamento.');lastQ={b,a};showQuery()};
+$('fv').onsubmit=e=>{e.preventDefault();const v=+$('qV').value;if(!(v>=1&&v<=400))return toast('Digite uma vaga de 1 a 400.');lastQ={v};showQuery()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-see]');if(!b)return;fTipo='todas';fBl=0;$('qMap').value='';go(1);select(+b.dataset.see)});
+
+// ---------- cadastro ----------
+function addOcc(p,quiet){const n=p.vaga;if(!(n>=1&&n<=400))return 'vaga inválida';if(!(p.bloco>=1&&p.bloco<=8))return 'bloco inválido';if(!p.apto||!p.nome)return 'faltam dados';
+  const o=occ(n);if(o.some(x=>x.bloco===p.bloco&&sameA(x.apto,p.apto)))return 'já cadastrado nesta vaga';
+  if(o.length>=MAXC)return `vaga ${n} já tem ${MAXC} apartamentos`;
+  if(o.length&&!isSh(n)&&!p.comp)return 'ocupada';
+  if(p.comp||o.length)if(!st.comp.includes(n))st.comp.push(n);
+  st.ocup[n]=[...o,{bloco:p.bloco,apto:p.apto.toUpperCase(),nome:p.nome,tel:p.tel||''}];return ''}
+$('fc').onsubmit=e=>{e.preventDefault();const p={vaga:+$('cV').value,bloco:+$('cB').value,apto:$('cA').value.trim(),nome:$('cN').value.trim(),tel:$('cT').value.trim(),comp:$('cC').checked};
+  const done=()=>{['cA','cN','cT'].forEach(i=>$(i).value='');$('cC').checked=false;save(`Vaga ${p.vaga}: Bloco ${p.bloco} · Apto ${p.apto.toUpperCase()} salvo`)};
+  let err=addOcc(p);
+  if(err==='ocupada'){const o=occ(p.vaga)[0];return ask('Tornar a vaga compartilhada?',`A vaga ${p.vaga} já é do Bloco ${o.bloco} · Apto ${o.apto}. Confirmando, os dois apartamentos passam a dividi-la.`,()=>{p.comp=true;const e2=addOcc(p);e2?toast(e2):done()})}
+  err?toast('Não salvo: '+err+'.'):done()};
+$('imp').onclick=()=>{const lines=$('bulk').value.split(/\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length)return toast('Cole ao menos uma linha.');let ok=0;const bad=[];
+  lines.forEach((l,i)=>{const c=l.split(/\t|;|,/).map(x=>x.trim());if(/^vaga$/i.test(c[0]))return;const e=addOcc({vaga:+c[0],bloco:+String(c[1]).replace(/\D/g,''),apto:c[2]||'',nome:c[3]||'',tel:c[4]||'',comp:/compart/i.test(c[5]||'')});if(e==='ocupada'){addOcc({vaga:+c[0],bloco:+String(c[1]).replace(/\D/g,''),apto:c[2],nome:c[3],tel:c[4]||'',comp:true})?bad.push(i+1):ok++}else e?bad.push(i+1):ok++});
+  if(!bad.length)$('bulk').value='';save(`${ok} importados`+(bad.length?` · linhas com erro: ${bad.slice(0,8).join(', ')}`:''))};
+$('tC').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const [n,i]=b.dataset.del.split(':').map(Number),p=occ(n)[i];ask('Remover ocupante?',`Vaga ${n} · Bloco ${p.bloco} · Apto ${p.apto} — ${p.nome}`,()=>{st.ocup[n].splice(i,1);if(!st.ocup[n].length){delete st.ocup[n];st.comp=st.comp.filter(x=>x!==n)}save('Ocupante removido')})};
+$('clr').onclick=()=>ask('Apagar todo o cadastro?','Todos os ocupantes e marcações de vaga compartilhada serão removidos. Não dá para desfazer.',()=>{st.ocup={};st.comp=[];save('Cadastro apagado')});
+$('ex').onclick=()=>{const nm=['Ana Ribeiro','Carlos Mendes','Juliana Prado','Rafael Costa','Beatriz Lima','Marcos Alves','Fernanda Rocha','Paulo Teixeira','Camila Duarte','Thiago Nunes','Larissa Melo','Eduardo Pires','Sofia Martins','Diego Barros'];let k=0;
+  const pick=[...R(84,111),...R(1,30),...R(140,160),...R(213,246),...R(329,358)];pick.forEach((n,i)=>{const b=OF[n],ap=String((Math.floor(i/4)%12+1)*100+(i%4)+1);addOcc({vaga:n,bloco:b,apto:ap,nome:nm[k++%nm.length],tel:'(11) 9'+String(4000+i*37).padStart(4,'0')+'-'+String(1000+i*91).slice(-4),comp:i%3===0});if(i%3===0&&i%9!==0)addOcc({vaga:n,bloco:b,apto:String(+ap+400),nome:nm[k++%nm.length],tel:'',comp:true})});save('Exemplo carregado — dados fictícios')};
+
+// ---------- modal ----------
+let mCb=null;function ask(t,b,cb){$('mT').textContent=t;$('mB').textContent=b;mCb=cb;$('modal').classList.add('on');$('mOk').focus()}
+$('mNo').onclick=()=>$('modal').classList.remove('on');$('mOk').onclick=()=>{$('modal').classList.remove('on');mCb&&mCb()};$('modal').onclick=e=>{if(e.target.id==='modal')$('modal').classList.remove('on')};
+
+// ---------- mapa 3D ----------
+const plane=$('plane'),stage=$('stage');
+// torres no estilo do Residencial: paredes claras com janelas, telhado de 4 águas em telha
+const TH={1:118,2:108,3:124,4:112,5:120,6:116,7:106,8:122},RR=26;
+const roof=(W,Hh,pts,a,b,v)=>{const g=v?`<pattern id='p' width='7' height='7' patternUnits='userSpaceOnUse'><rect width='7' height='7' fill='${b}'/><rect width='2' height='7' fill='${a}'/></pattern>`:`<pattern id='p' width='7' height='7' patternUnits='userSpaceOnUse'><rect width='7' height='7' fill='${b}'/><rect width='7' height='2' fill='${a}'/></pattern>`;return `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${Hh}' viewBox='0 0 ${W} ${Hh}'><defs>${g}</defs><polygon points='${pts}' fill='url(%23p)'/></svg>`).replace(/%2523/g,'%23').replace(/'/g,'%27')}')`};
+function box(x,y,w,d,H,c){const m=Math.min(w,d)/2,L=Math.hypot(m,RR),th=Math.atan2(RR,m)*180/Math.PI,W=(k,st,br)=>`<div class="wl ${k}" style="${st};--w:${br}"><i style="background:${c}"></i></div>`;
+  return `<div class="bx" style="left:${x}px;top:${y}px;width:${w}px;height:${d}px">${W('fr','height:'+H+'px','#e3e1db')}${W('bkf','height:'+H+'px','#b4b2ac')}${W('rt','width:'+H+'px','#cac8c2')}${W('lt','width:'+H+'px','#f4f2ed')}
+  <div class="rf" style="transform:translateZ(${H}px)">
+   <div class="rs f" style="height:${L}px;top:${d-L}px;transform:rotateX(${-th}deg);background-image:${roof(w,L,`0,${L} ${w},${L} ${w-m},0 ${m},0`,'#c25624','#de7239',0)}"></div>
+   <div class="rs b" style="height:${L}px;transform:rotateX(${th}deg);background-image:${roof(w,L,`0,0 ${w},0 ${w-m},${L} ${m},${L}`,'#9a4418','#b4582a',0)}"></div>
+   <div class="rs r" style="width:${L}px;left:${w-L}px;transform:rotateY(${th}deg);background-image:${roof(L,d,`${L},0 ${L},${d} 0,${d-m} 0,${m}`,'#ad4e1f','#c86533',1)}"></div>
+   <div class="rs l" style="width:${L}px;transform:rotateY(${-th}deg);background-image:${roof(L,d,`0,0 0,${d} ${L},${d-m} ${L},${m}`,'#d86834','#f08a4f',1)}"></div>
+  </div></div>`}
+function tower(b){const w=b.w,d=b.h,H=TH[b.id],c=b.c,parts=[box(0,0,w,d,H,c)];
+  const sg=(back,id)=>`<div class="sg" style="left:${w/2-56}px;top:${d/2-34}px;background:${c};transform:translateZ(${H+RR+4}px) rotateX(-90deg)${back?' rotateY(180deg)':''}">BLOCO ${b.id}${id?`<small id="bs-${b.id}"></small>`:''}</div>`;
+  return `<div class="bk" data-b="${b.id}" style="left:${b.x}px;top:${b.y}px;width:${w}px;height:${d}px"><div class="shd" style="inset:0"></div>${parts.join('')}${sg(0,1)}</div>`}
+const TREES=[[20,240,1],[60,258,.9],[30,300,1.1],[80,330,1],[150,300,.9],[200,330,1.05],[40,380,1],[110,400,1.1],[180,380,.9],[240,350,1],[60,450,1],[140,470,1.1],[220,450,.95],[30,520,1],[100,530,.9],[190,520,1.05],[1150,470,1],[1200,500,.9],[1250,470,1.1],[1300,500,1],[1170,520,1],[1270,525,.95],[1410,575,.9],[1380,40,.9],[640,230,.8],[1080,240,.8]];
+
+const lanes=[[130,52,1310,0],[5,255,1330,0],[115,468,1325,0],[1420,40,0,520],[130,40,0,180]];
+plane.innerHTML=lanes.map(([x,y,w,h])=>h?`<div class="lane v" style="left:${x}px;top:${y}px;height:${h}px"></div>`:`<div class="lane" style="left:${x}px;top:${y}px;width:${w}px"></div>`).join('')
+ +S.map(s=>`<div class="sp" data-n="${s.n}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;background:${COL[s.b]}">${s.n}</div>`).join('')
+ +TREES.map(([x,y,s])=>`<div class="tr" style="left:${x}px;top:${y}px;transform:scale(${s})"><i></i><i></i></div>`).join('')
+ +BL.map(tower).join('');
+const spEl={};plane.querySelectorAll('.sp').forEach(e=>spEl[e.dataset.n]=e);
+const MOB=()=>innerWidth<700;
+const HOME=()=>({rx:55,rz:-18,z:MOB()?2.1:1,px:0,py:0});
+let V=HOME();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fit(){const base=Math.min(stage.clientWidth/1560,stage.clientHeight/(620*Math.max(.55,Math.cos(V.rx*Math.PI/180))+120));plane.style.transform=`translate(-50%,-48%) translate(${V.px}px,${V.py}px) scale(${base*V.z}) rotateX(${V.rx}deg) rotateZ(${V.rz}deg)`;$('cmp').style.transform=`rotate(${V.rz}deg)`;$('v2d').textContent=V.rx<5?'3D':'2D'}
+const tipTxt=n=>{const o=occ(n);return `<b>Vaga ${n}</b> · ${KN[kind(n)][0]}<br><span>${o.length?o.map(p=>`Bloco ${p.bloco} · Apto ${esc(p.apto)}`).join(' + '):'Sem ocupante cadastrado'}</span>`};
+const quick=()=>{stage.classList.add('drag');clearTimeout(quick.t);quick.t=setTimeout(()=>stage.classList.remove('drag'),160)};
+const hideHelp=()=>$('help').classList.add('off');
+$('zIn').onclick=()=>{V.z=clamp(V.z*1.35,.5,7);fit()};$('zOut').onclick=()=>{V.z=clamp(V.z/1.35,.5,7);fit()};
+$('rotL').onclick=()=>{V.rz-=45;fit()};$('rotR').onclick=()=>{V.rz+=45;fit()};
+$('v2d').onclick=()=>{V.rx=V.rx<5?55:0;fit()};let bm=0;$('bld').onclick=()=>{bm=(bm+1)%3;plane.classList.toggle('ghost',bm===1);plane.classList.toggle('nob',bm===2);toast(['Prédios sólidos','Prédios transparentes — vagas à vista','Prédios ocultos'][bm])};
+$('home').onclick=()=>{V=HOME();fit()};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const p={'3d':[55,-18],iso:[60,-45],top:[0,0]}[b.dataset.view];V.rx=p[0];V.rz=p[1];V.px=0;V.py=0;fit()});
+stage.addEventListener('wheel',e=>{e.preventDefault();hideHelp();quick();V.z=clamp(V.z*Math.exp(-e.deltaY*.0016),.5,7);fit()},{passive:false});
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+const pts=new Map();let g=null,multi=false;
+const dist=p=>Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),mid=p=>({x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2});
+function startG(e){const p=[...pts.values()];g={mode:p.length>1?'pinch':((e.button===2||e.shiftKey||e.ctrlKey)?'pan':'rot'),sx:p[0].x,sy:p[0].y,V:{...V},d:p.length>1?dist(p):1,m:p.length>1?mid(p):null,moved:false}}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.ov'))return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size>1)multi=true;startG(e)});
+stage.addEventListener('pointermove',e=>{
+  if(pts.has(e.pointerId)&&g){pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=[...pts.values()];
+    if(g.mode==='pinch'&&p.length>1){const m=mid(p);V.z=clamp(g.V.z*dist(p)/g.d,.5,7);V.px=g.V.px+m.x-g.m.x;V.py=g.V.py+m.y-g.m.y;g.moved=true}
+    else{const dx=e.clientX-g.sx,dy=e.clientY-g.sy;if(!g.moved&&Math.abs(dx)+Math.abs(dy)<6)return;g.moved=true;
+      if(g.mode==='pan'){V.px=g.V.px+dx;V.py=g.V.py+dy}else{V.rz=g.V.rz+dx*.45;V.rx=clamp(g.V.rx-dy*.3,0,82)}}
+    stage.classList.add('drag');$('tip').classList.remove('on');hideHelp();fit();return}
+  if(e.pointerType!=='mouse')return;
+  const el=document.elementFromPoint(e.clientX,e.clientY),sp=el&&el.closest('.sp'),t=$('tip');if(!sp||el.closest('.ov')){t.classList.remove('on');return}
+  t.innerHTML=tipTxt(+sp.dataset.n);t.style.left=Math.min(innerWidth-270,e.clientX+14)+'px';t.style.top=(e.clientY+14)+'px';t.classList.add('on')});
+const endP=e=>{if(!pts.has(e.pointerId))return;const wasMoved=g&&g.moved;pts.delete(e.pointerId);
+  if(e.type==='pointerup'&&!wasMoved&&!multi&&!pts.size){const el=document.elementFromPoint(e.clientX,e.clientY),sp=el&&el.closest('.sp'),bk=el&&el.closest('.bk');if(sp)select(+sp.dataset.n)}
+  if(pts.size){startG(e);g.moved=true}else{multi=false;g=null;stage.classList.remove('drag')}};
+stage.addEventListener('pointerup',endP);stage.addEventListener('pointercancel',endP);
+stage.addEventListener('pointerleave',()=>$('tip').classList.remove('on'));
+let selN=null,fTipo='todas',fBl=0,fD='todas';
+function select(n){selN=n;const o=occ(n),k=kind(n),p=$('pop');p.hidden=false;
+  p.innerHTML=`<button class="x" id="popX" aria-label="Fechar">×</button><div class="ph1"><span class="pn">${n}</span><div><span class="selo ${KN[k][1]}">${KN[k][0]}</span><small>Perto do Bloco ${near(n)} · cota do Bloco ${OF[n]}</small></div></div>`
+   +(o.length?o.map(x=>`<div class="pp"><span class="av">${esc(ini(x.nome))}</span><div><b>Bloco ${x.bloco} · Apto ${esc(x.apto)}</b><span>${esc(x.nome)}${x.tel?' · '+esc(x.tel):''}</span></div></div>`).join(''):'<p class="pe">Nenhum apartamento cadastrado nesta vaga.</p>')
+   +(k==='pend'?'<p class="pe">Falta cadastrar o segundo apartamento.</p>':'');
+  $('popX').onclick=()=>{selN=null;p.hidden=true;paintMap()};paintMap()}
+$('qMap').oninput=paintMap;
+function paintMap(){const q=$('qMap').value.trim().toUpperCase(),hits=new Set();
+  if(q){if(/^\d+$/.test(q)&&+q>=1&&+q<=400)hits.add(+q);for(const n in st.ocup)if(occ(n).some(p=>sameA(p.apto,q)||p.nome.toUpperCase().includes(q)))hits.add(+n)}
+  S.forEach(s=>{const e=spEl[s.n],k=kind(s.n);e.classList.toggle('occ',k==='occ');e.classList.toggle('sh',k==='sh');e.classList.toggle('pend',k==='pend');
+    const tOk=fTipo==='todas'||(fTipo==='ocup'&&k!=='livre'&&occ(s.n).length>0)||(fTipo==='comp'&&(k==='sh'||k==='pend'))||(fTipo==='livre'&&k==='livre')||(fTipo==='pend'&&k==='pend');
+    const bOk=!fBl||s.b===fBl||occ(s.n).some(p=>p.bloco===fBl);
+    e.classList.toggle('dim',!tOk||!bOk||(q&&hits.size&&!hits.has(s.n)));e.classList.toggle('hit',hits.has(s.n));e.classList.toggle('sel',selN===s.n)});
+  plane.querySelectorAll('.bk').forEach(b=>b.classList.toggle('dim',!!fBl&&+b.dataset.b!==fBl))}
+const chips=(el,opts,get,set)=>{el.innerHTML=opts.map(([v,l,c])=>`<button class="chip${get()===v?' on':''}" data-v="${v}">${c?`<span class="sw" style="background:${c}"></span>`:''}${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;set(isNaN(+v)?v:+v);renderAll()}};
+
+// ---------- render ----------
+function renderAll(){
+  const ns=Object.keys(st.ocup).map(Number).sort((a,b)=>a-b),shs=S.map(s=>s.n).filter(n=>isSh(n)),ok=shs.filter(n=>kind(n)==='sh').length,pd=shs.length-ok,nOcc=ns.reduce((t,n)=>t+occ(n).length,0);
+  $('kOc').textContent=ns.length;$('kSh').textContent=shs.length;$('kOk').textContent=ok;$('kPd').textContent=pd;
+  $('ms-consultar').textContent='Com quem divido a vaga?';$('ms-mapa').textContent='400 vagas · 8 blocos';$('ms-duplas').textContent=`${shs.length} vagas compartilhadas`;$('ms-cadastro').textContent=`${nOcc} apartamentos cadastrados`;
+  BL.forEach(b=>{const e=$('bs-'+b.id);if(e)e.textContent=`${S.filter(s=>s.b===b.id&&isSh(s.n)).length} compartilhadas`});
+  // mapa
+  chips($('fTipo'),[['todas','Todas'],['ocup','Ocupadas'],['comp','Compartilhadas'],['pend','Sem parceiro'],['livre','Livres']],()=>fTipo,v=>fTipo=v);
+  chips($('fBl'),[[0,'Todos os blocos'],...BL.map(b=>[b.id,'Bloco '+b.id,b.c])],()=>fBl,v=>fBl=v);
+  paintMap();if(selN)select(selN);
+  // duplas
+  chips($('fD'),[['todas','Todas'],['sh','Completas'],['pend','Sem parceiro']],()=>fD,v=>fD=v);
+  const q=$('qD').value.trim().toLowerCase(),cell=p=>p?`<div class="who"><span class="tag"><span class="sw" style="background:${COL[p.bloco]}"></span><b>Bloco ${p.bloco} · Apto ${esc(p.apto)}</b></span><span>${esc(p.nome)}${p.tel?' · '+esc(p.tel):''}</span></div>`:'<span style="color:var(--t2)">—</span>';
+  const dl_=shs.filter(n=>(fD==='todas'||kind(n)===fD)&&(!q||String(n)===q||occ(n).some(p=>p.nome.toLowerCase().includes(q)||String(p.apto).toLowerCase()===q)));
+  $('tD').innerHTML=dl_.map(n=>{const o=occ(n),k=kind(n),x=o[0]&&o[1]&&o[0].bloco!==o[1].bloco;return `<tr><td class="num"><span class="vg">${n}</span></td><td>Bloco ${near(n)}</td><td>${cell(o[0])}</td><td>${cell(o[1])}</td><td><span class="selo ${KN[k][1]}">${k==='sh'?'Completa':'Sem parceiro'}</span>${x?'<br><span style="font-size:12.5px;color:var(--t2)">Blocos diferentes</span>':''}<br><button class="btn sm" data-see="${n}" style="margin-top:6px">Ver no mapa</button></td></tr>`}).join('');
+  $('eD').textContent=dl_.length?'':(shs.length?'Nada encontrado com esse filtro.':'Nenhuma vaga compartilhada cadastrada ainda.');
+  // cadastro
+  const qc=$('qC').value.trim().toLowerCase(),rows=[];ns.forEach(n=>occ(n).forEach((p,i)=>{if(!qc||String(n)===qc||p.nome.toLowerCase().includes(qc)||String(p.apto).toLowerCase()===qc)rows.push([n,i,p])}));
+  $('tC').innerHTML=rows.slice(0,400).map(([n,i,p])=>{const k=kind(n);return `<tr><td class="num"><span class="vg">${n}</span></td><td><span class="tag"><span class="sw" style="background:${COL[p.bloco]}"></span>Bloco ${p.bloco} · ${esc(p.apto)}</span></td><td>${esc(p.nome)}</td><td><span class="selo ${KN[k][1]}">${KN[k][0]}</span></td><td class="num"><button class="btn sm" data-del="${n}:${i}">Remover</button></td></tr>`}).join('');
+  $('eC').textContent=rows.length?(rows.length>400?'Mostrando os 400 primeiros — use a busca.':''):(nOcc?'Nada encontrado.':'Nenhum ocupante cadastrado. Cadastre ao lado, importe de uma planilha ou carregue o exemplo.');
+  showQuery()}
+$('qD').oninput=renderAll;$('qC').oninput=renderAll;
+const listTxt=sep=>{const q=v=>sep===','?`"${String(v??'').replace(/"/g,'""')}"`:String(v??''),out=[['Vaga','Perto do bloco','Bloco 1','Apto 1','Responsável 1','Contato 1','Bloco 2','Apto 2','Responsável 2','Contato 2','Situação'].map(q).join(sep)];
+  S.map(s=>s.n).filter(isSh).forEach(n=>{const o=occ(n),a=o[0]||{},b=o[1]||{};out.push([n,near(n),a.bloco,a.apto,a.nome,a.tel,b.bloco,b.apto,b.nome,b.tel,kind(n)==='sh'?'Completa':'Sem parceiro'].map(q).join(sep))});return out.join('\n')};
+const toCSV=()=>['vaga;bloco;apto;nome;contato;tipo',...Object.keys(st.ocup).map(Number).sort((a,b)=>a-b).flatMap(n=>occ(n).map(p=>[n,p.bloco,p.apto,p.nome,p.tel,isSh(n)?'compartilhada':''].map(v=>String(v??'').replace(/[;\r\n]/g,' ')).join(';')))].join('\n');
+function fromCSV(t){const keep=st;st={v:2,ocup:{},comp:[]};t.split(/\r?\n/).forEach(l=>{const c=l.split(/;|\t/).map(x=>x.trim());if(!c[0]||!/^\d+$/.test(c[0]))return;const p={vaga:+c[0],bloco:+String(c[1]).replace(/\D/g,''),apto:c[2]||'',nome:c[3]||'',tel:c[4]||'',comp:/compart/i.test(c[5]||'')};if(addOcc(p)==='ocupada'){p.comp=true;addOcc(p)}});const r=st;st=keep;return r}
+const ser=s=>{const k=st;st=s;const x=toCSV();st=k;return x};
+async function dlFile(name,text){if(dl){try{await dl.save({filename:name,data:text})}catch{toast('Download cancelado.')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('expCsv').onclick=()=>{dlFile('dados.csv','﻿'+toCSV());if(GIT)toast('Agora substitua o dados.csv no GitHub por este arquivo')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(listTxt('\t'));toast('Lista copiada — cole numa planilha')}catch{toast('Não foi possível copiar aqui.')}};
+$('csv').onclick=()=>dlFile('vagafacil-duplas.csv','\ufeff'+listTxt(','));
+
+// ---------- início ----------
+if(GIT){$('csv').hidden=false;let loc=null;try{loc=JSON.parse(localStorage.getItem(LS)||'null')}catch{}
+  fetch('dados.csv',{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'').then(t=>{const off=t.trim()?fromCSV(t.replace(/^﻿/,'')):null;
+    if(loc&&loc.ocup&&loc.dirty&&(!off||ser(loc)!==ser(off))){st=loc;gitDirty=true}else if(off){st=off;gitDirty=false;try{localStorage.removeItem(LS)}catch{}}else if(loc&&loc.ocup){st=loc;gitDirty=!!loc.dirty}
+    st.ocup=st.ocup||{};st.comp=st.comp||[];renderAll();setSync()})}
+renderAll();const s0=VIEWS.findIndex(v=>'#'+v.id===location.hash);go(s0>=0?s0:0,false);setSync();
+if(window.claude&&claude.use){
+  claude.use('artifact').then(a=>{art=a;if(a){try{st=JSON.parse(PRISTINE.querySelector('#state').textContent);st.ocup=st.ocup||{};st.comp=st.comp||[];renderAll()}catch{}}setSync()}).catch(setSync);
+  claude.use('downloads').then(d=>{dl=d;$('csv').hidden=!d}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
